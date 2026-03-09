@@ -1,3 +1,3 @@
-mod node;
+mod radix_node;
 
-pub use node::Node;
+pub use radix_node::RadixNode;
