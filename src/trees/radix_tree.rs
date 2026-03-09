@@ -18,7 +18,7 @@ impl<T> RadixTree<T> {
         }
     }
 
-    pub fn is_empty(self) -> bool {
+    pub fn is_empty(&self) -> bool {
         self.root.value.is_none() && self.root.children.is_empty()
     }
 
@@ -121,7 +121,7 @@ impl<T> RadixTree<T> {
 
         // Search in child recusrively
         for child in node.children.iter() {
-            let child_lcp = longest_common_prefix(&child.prefix, key);
+            let child_lcp = longest_common_prefix(&child.prefix, key_remain);
             if child_lcp > 0 {
                 return Self::get_at(child, key_remain);
             }
@@ -139,18 +139,18 @@ impl<T> RadixTree<T> {
             return false;
         }
 
-        let key_reamin = &key[lcp_len..];
+        let key_remain = &key[lcp_len..];
 
         // for exact match
-        if key_reamin.is_empty() {
+        if key_remain.is_empty() {
             return node.value.is_some();
         }
 
         // check child
         for child in node.children.iter() {
-            let child_lcp = longest_common_prefix(&child.prefix, key_reamin);
+            let child_lcp = longest_common_prefix(&child.prefix, key_remain);
             if child_lcp > 0 {
-                return Self::contains_at(child, key);
+                return Self::contains_at(child, key_remain);
             }
         }
 

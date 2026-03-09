@@ -10,4 +10,4 @@ pub mod h3;
 mod utils;
 mod errors;
 
-pub use trees::RedixTree;
+pub use trees::RadixTree;
