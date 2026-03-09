@@ -1,0 +1,13 @@
+[package]
+name = "redix"
+version = "0.1.0"
+edition = "2024"
+description = "A flexible radix tree implementation in Rust"
+license = "MIT"
+repository = "https://github.com/nishujangra/redix"
+keywords = ["radix", "trie", "prefix", "tree", "datastructure"]
+categories = ["data-structures"]
+
+[dependencies]
+
+[dev-dependencies]
