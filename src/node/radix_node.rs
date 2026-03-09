@@ -1,12 +1,17 @@
 
 #[derive(Debug)]
-pub struct Node<T> {
+pub struct RadixNode<T> {
+    /// For fast search
     pub prefix: Vec<u8>,
+
+    /// Real value in that node
     pub value: Option<T>,
-    pub children: Vec<Node<T> >
+
+    /// Children
+    pub children: Vec<RadixNode<T> >
 }
 
-impl<T> Node<T> {
+impl<T> RadixNode<T> {
     pub fn new(prefix: Vec<u8>) -> Self {
         Self {
             prefix,
