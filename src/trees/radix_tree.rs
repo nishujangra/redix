@@ -19,11 +19,19 @@ impl<T> RadixTree<T> {
     }
 
     pub fn is_empty(self) -> bool {
-        false
+        self.root.value.is_none() && self.root.children.is_empty()
     }
 
     pub fn children(&self) -> &Vec<RadixNode<T>> {
         &self.root.children
+    }
+    
+    pub fn contains(&self, key: &[u8]) -> bool {
+        if key.is_empty() {
+            return self.root.value.is_some();
+        }
+
+        Self::contains_at(&self.root, key)
     }
 
     // insert(key, val)
@@ -35,7 +43,16 @@ impl<T> RadixTree<T> {
 
         Self::insert_at(&mut self.root, key, value);        
     }
+
     // get(key: &str)
+    pub fn get(&self, key: &[u8]) -> Option<&T> {
+        // empty key == root node
+        if key.is_empty() {
+            return self.root.value.as_ref();
+        }
+
+        Self::get_at(&self.root, key)
+    }
 }
 
 
@@ -84,6 +101,61 @@ impl<T> RadixTree<T> {
             value: Some(value), 
             children: Vec::new(),
         });
+    }
+
+
+    fn get_at<'g>(node: &'g RadixNode<T>, key: &[u8]) -> Option<&'g T> {
+        let lcp_len = longest_common_prefix(&node.prefix, key);
+
+        // If lcp < node prefix, key does not exist
+        if lcp_len < node.prefix.len() {
+            return None;
+        }
+
+        let key_remain = &key[lcp_len..];
+
+        // exact match case
+        if key_remain.is_empty() {
+            return node.value.as_ref();
+        }
+
+        // Search in child recusrively
+        for child in node.children.iter() {
+            let child_lcp = longest_common_prefix(&child.prefix, key);
+            if child_lcp > 0 {
+                return Self::get_at(child, key_remain);
+            }
+        }
+
+        // No match
+        None
+    }
+
+    fn contains_at(node: &RadixNode<T>, key: &[u8]) -> bool {
+        let lcp_len = longest_common_prefix(&node.prefix, key);
+
+        // key does not exists
+        if lcp_len < node.prefix.len() {
+            return false;
+        }
+
+        let key_reamin = &key[lcp_len..];
+
+        // for exact match
+        if key_reamin.is_empty() {
+            return node.value.is_some();
+        }
+
+        // check child
+        for child in node.children.iter() {
+            let child_lcp = longest_common_prefix(&child.prefix, key_reamin);
+            if child_lcp > 0 {
+                return Self::contains_at(child, key);
+            }
+        }
+
+        // no matching child
+        false
     }
 
 }
